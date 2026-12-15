@@ -2,6 +2,8 @@
 
 A free, browser-based version of **Polashi**, the hidden-role game set during the Battle of Plassey in 1757. Play with 5–10 friends on any phone or laptop. Nobody needs an account or an app: one person creates a room and shares the link.
 
+**[▶ Play now: polashi.pouulashi.workers.dev](https://polashi.pouulashi.workers.dev)**
+
 > Unofficial fan project for private, non-commercial play. It isn't affiliated with or endorsed by Playground Inc., the publisher of the board game. All artwork is original.
 
 ---
