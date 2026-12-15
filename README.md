@@ -1,48 +1,198 @@
 # Polashi (পলাশী)
 
-A browser version of Playground Inc.'s hidden-role game Polashi, for 5–10 players and private play with friends. There are no accounts: enter a name, create a room, and share the 4-letter code or link.
+A free, browser-based version of **Polashi**, the hidden-role game set during the Battle of Plassey in 1757. Play with 5–10 friends on any phone or laptop. Nobody needs an account or an app: one person creates a room and shares the link.
 
-- **Frontend:** React + Vite + Tailwind, served as static assets by the Worker.
-- **Server:** a Cloudflare Worker with one Durable Object per room (`src/server/room.ts`). It holds the authoritative state and sends each player only what they're allowed to see (`src/shared/view.ts`).
-- **Rules:** a pure engine in `src/shared/engine.ts` and `src/shared/rules.ts`, with tests in `tests/`. Internally the Nawab side is `fleet` and the East India Company is `mutiny`.
-- **Names:** every character name and on-screen term is in `src/shared/theme.ts`.
+> Unofficial fan project for private, non-commercial play. It isn't affiliated with or endorsed by Playground Inc., the publisher of the board game. All artwork is original.
 
-## Run locally
+---
+
+## Contents
+
+- [Features](#features)
+- [How to play](#how-to-play)
+- [Characters](#characters)
+- [Rules](#rules)
+- [Getting started](#getting-started)
+- [Deploying your own copy](#deploying-your-own-copy)
+- [Project structure](#project-structure)
+- [Customising](#customising)
+- [Contributing](#contributing)
+
+---
+
+## Features
+
+- **No sign-up.** Enter a name, create a room, and share a 4-letter code or link.
+- **Real-time play.** Every player's screen updates within moments of each move.
+- **Private information stays private.** The server sends each player only what their character is allowed to know.
+- **Reconnects automatically.** Reloading the page or losing signal puts you back in your seat.
+- **Made for phones.** The layout is built for portrait screens and also works on desktop.
+- **Briefing at the start.** Each player sees their goal, which characters are in the game, and what each one can see.
+- **Campaign map.** The five chapters follow the 1757 route from Calcutta to Murshidabad.
+- **Cheap to host.** It runs on Cloudflare's free tier.
+
+## How to play
+
+1. **Create a room.** Enter your name and tap **Create a room**.
+2. **Invite friends.** Share the invite link, or read out the 4-letter room code.
+3. **Pick the rules.** The host can turn on the optional rules, then taps **Start game** once 5–10 players have joined.
+4. **See your character.** Tap your card to reveal it privately, read the briefing, then tap **I'm ready**.
+5. **Play the chapters.** Each chapter, the captain proposes a team and everyone votes. Team members then secretly play **Success** or **Betrayal**.
+6. **Win.** The first side to win three chapters wins. If that's the Nawabs, Mir Jafor gets one last chance to steal the game.
+
+Talk it out over a voice call or around a table. The app has no chat on purpose.
+
+## Characters
+
+Every game has the same five core characters. Each extra player adds one more, picked at random, while keeping the correct balance between the two sides.
+
+| Character | Side | In play | What they know |
+|---|---|---|---|
+| Nawab Siraj-ud-Daulah | Nawab | Always | Nothing secret |
+| Mir Madan | Nawab | Always | Every EIC player except Rai Durlabh. Mir Jafor's final target. |
+| Mohan Lal | Nawab | Always | Mir Madan and Ghoseti Begum, but not which is which |
+| Lutfunnisa Begum | Nawab | 6+ players | Nothing secret |
+| Sinfray | Nawab | 6+ players | Nothing secret |
+| Debshi | Nawab | 6+ players | Nothing secret |
+| Mir Jafor | East India Company | Always | The other EIC players. Makes the final guess. |
+| Ghoseti Begum | East India Company | Always | The other EIC players. Looks like Mir Madan to Mohan Lal. |
+| Rai Durlabh | East India Company | 7+ players | The other EIC players. Hidden from Mir Madan. |
+| Omichand | East India Company | 7+ players | Nobody, but the other EIC players know him |
+
+**Team sizes per player count**
+
+| Players | Nawab | EIC | Chapter 1 | Chapter 2 | Chapter 3 | Chapter 4 | Chapter 5 |
+|---|---|---|---|---|---|---|---|
+| 5 | 3 | 2 | 2 | 3 | 2 | 3 | 3 |
+| 6 | 4 | 2 | 2 | 3 | 4 | 3 | 4 |
+| 7 | 4 | 3 | 2 | 3 | 3 | 4\* | 4 |
+| 8 | 5 | 3 | 3 | 4 | 4 | 5\* | 5 |
+| 9 | 6 | 3 | 3 | 4 | 4 | 5\* | 5 |
+| 10 | 6 | 4 | 3 | 4 | 4 | 5\* | 5 |
+
+\* The EIC needs two Betrayals to win this chapter (optional rule, on by default).
+
+## Rules
+
+- **Captain:** a random player is captain first. Captaincy passes to the next player after every chapter and after every rejected team.
+- **Team vote:** everyone votes at the same time. A team needs a strict majority to go ahead, so a tie means rejection.
+- **Chapter:** team members secretly choose a card. Nawab players can only play **Success**; EIC players can play either. The cards are shuffled, so only the totals are shown. A single Betrayal wins the chapter for the EIC.
+- **End of game:**
+  - Three EIC chapter wins: the East India Company wins.
+  - Three Nawab chapter wins: Mir Jafor names one player. If that player is Mir Madan, the Company wins anyway. Otherwise, the Nawabs win.
+- **Guptochor (optional):** the captain of the Chapter 2 team receives the Guptochor. After Chapters 2, 3 and 4, the holder privately checks one player's side, then passes the Guptochor to that player. You can't check yourself or a previous holder.
+
+## Getting started
+
+### Requirements
+
+- [Node.js](https://nodejs.org/) 20 or newer
+- npm, which comes with Node.js
+
+### Run locally
+
+```bash
+git clone https://github.com/NFahmid/Polashi.git
+```
+
+```bash
+cd Polashi
+```
 
 ```bash
 npm install
+```
+
+```bash
 npm run dev
 ```
 
-Open http://localhost:5173. To fill seats with bots while you play one seat yourself:
+Open http://localhost:5173. To try it with several players, open the room link in more browser tabs, using private windows so each tab gets its own seat. You can also use the bot script below.
+
+### Test with bots
+
+Bots join a room and play on their own. They vote, pick teams and play cards at random.
 
 ```bash
 npm run bots -- --room ABCD --n 5
 ```
 
-Replace `ABCD` with the code your browser shows. For a fully automatic game, add `--create --start --exit` and use a new code.
+| Option | Description |
+|---|---|
+| `--room CODE` | The room to join (required) |
+| `--n 5` | How many bots to add |
+| `--create` | The first bot creates the room |
+| `--start` | Start the game once every bot has joined |
+| `--exit` | Quit when the game ends |
+| `--settings spyglass` | Turn on optional rules (comma-separated) |
+| `--host example.workers.dev` | Play against a deployed copy instead of `localhost:5173` |
+
+### Available scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the local development server |
+| `npm test` | Run the rules test suite |
+| `npm run typecheck` | Check the TypeScript types |
+| `npm run build` | Build for production |
+| `npm run deploy` | Build and deploy to Cloudflare |
+| `npm run bots` | Add bot players to a room |
+
+## Deploying your own copy
+
+The game runs on [Cloudflare Workers](https://workers.cloudflare.com/) with Durable Objects, which the free plan includes.
+
+1. Create a free Cloudflare account.
+2. Log in from the project folder:
+
+   ```bash
+   npx wrangler login
+   ```
+
+3. Deploy:
+
+   ```bash
+   npm run deploy
+   ```
+
+The first time you deploy, Wrangler asks you to pick a `workers.dev` subdomain. After that, the game is live at `https://polashi.<your-subdomain>.workers.dev`. Run `npm run deploy` again whenever you make changes; the link stays the same.
+
+## Project structure
+
+```
+src/
+  shared/        Rules engine and types, used by both server and client
+    rules.ts       Faction split, team sizes, character list
+    engine.ts      Game state machine (every move goes through here)
+    view.ts        Decides what each player may see
+    theme.ts       All names and on-screen text
+  server/        Cloudflare Worker and the Room Durable Object
+  client/        React app: screens, components, styles
+tests/           Rules and privacy tests (Vitest)
+scripts/bots.ts  Bot players for testing
+```
+
+**How it works.** Each room is one [Durable Object](https://developers.cloudflare.com/durable-objects/), which keeps the game state and a WebSocket connection to every player. Players send actions such as "vote yes". The server checks each action against the rules, updates the state, and sends every player their own filtered view. Secret information never reaches a browser that shouldn't have it.
+
+**Tech stack:** TypeScript, React, Vite, Tailwind CSS, Cloudflare Workers, Durable Objects, PartyServer, Vitest.
+
+## Customising
+
+- **Names and text:** every character name, description and on-screen term is in [`src/shared/theme.ts`](src/shared/theme.ts).
+- **Colours and fonts:** the theme tokens are at the top of [`src/client/index.css`](src/client/index.css).
+- **Character emblems:** the seals are inline SVG in [`src/client/components/Seal.tsx`](src/client/components/Seal.tsx).
+- **Rules tables:** player counts, team sizes and characters are in [`src/shared/rules.ts`](src/shared/rules.ts).
+
+Inside the code, the Nawab side is called `fleet` and the East India Company is called `mutiny`. Only `theme.ts` maps these to the names players see.
+
+## Contributing
+
+Issues and pull requests are welcome. Before you open a pull request, run:
 
 ```bash
 npm test
 ```
 
-## Deploy (Cloudflare, free tier)
-
 ```bash
-npx wrangler login
+npm run typecheck
 ```
-
-```bash
-npm run deploy
-```
-
-The game is then live at `https://polashi.<your-subdomain>.workers.dev`.
-
-## Rules summary
-
-- **Factions:** Nawab (green) against the East India Company (red). The split and team sizes follow the rulebook's Appendix A tables.
-- **Characters:** every game has the 5-player set: Nawab Siraj-ud-Daulah, Mir Madan and Mohan Lal (Nawab), plus Mir Jafor and Ghoseti Begum (EIC). Each extra player adds a character at random from Lutfunnisa Begum, Sinfray and Debshi (Nawab) or Rai Durlabh and Omichand (EIC), keeping the faction split. At 10 players all ten characters are in.
-- **Information:** EIC players see each other and which one is Omichand. Omichand sees nobody. Mir Madan sees the EIC except Rai Durlabh. Mohan Lal sees Mir Madan and Ghoseti Begum without knowing which is which.
-- **Chapters:** the captain proposes a team and everyone votes. A team needs a strict majority, so a tie rejects it. After a rejected team or a finished chapter, the next player becomes captain. Team members secretly play Success or Betrayal, and Nawabs can only play Success. Any Betrayal wins the chapter for the EIC, except Chapter 4 with 7+ players, which needs two (a host toggle).
-- **End:** three EIC chapters and the Company wins. Three Nawab chapters and Mir Jafor names one player: if it's Mir Madan, the Company wins anyway.
-- **Guptochor** (optional): it goes to the Chapter 2 captain. From Chapter 3 on, the holder privately checks one player's side, then passes the Guptochor to that player. You can't check yourself or a previous holder.
