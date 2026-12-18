@@ -4,7 +4,11 @@ A free, browser-based version of **Polashi**, the hidden-role game set during th
 
 **[▶ Play now: polashi.pouulashi.workers.dev](https://polashi.pouulashi.workers.dev)**
 
-> Unofficial fan project for private, non-commercial play. It isn't affiliated with or endorsed by Playground Inc., the publisher of the board game. All artwork is original.
+https://github.com/user-attachments/assets/fdf3e268-c76c-4d39-9fc6-1920b48a1821
+
+<sub>How to play in 45 seconds (sound on). The paintings in the video are public-domain works from the period, via Wikimedia Commons: James Rennell's map of Bengal (1776), a plan of the Battle of Plassey (c. 1760), Francis Hayman's *Robert Clive and Mir Jafar* (c. 1760), a Murshidabad court painting (1748), Nathaniel Dance's portrait of Clive, and Robert Dodd's East Indiaman (1787).</sub>
+
+> Unofficial fan project for private, non-commercial play. It isn't affiliated with or endorsed by Playground Inc., the publisher of the board game. The in-game artwork is original.
 
 ---
 
