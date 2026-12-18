@@ -1,6 +1,7 @@
 import {
   CREW_SIZES,
   DEFAULT_SETTINGS,
+  TIMER_CHOICES,
   MAX_PLAYERS,
   MIN_PLAYERS,
   ROLE_FACTION,
@@ -9,7 +10,7 @@ import {
   buildRoleList,
   scuttlesToFail,
 } from "./rules";
-import type { Action, Faction, GameState, Settings, VoyageRecord } from "./types";
+import type { Action, Faction, GameState, VoyageRecord } from "./types";
 
 export type Rand = () => number;
 export type Result = GameState | string;
@@ -31,6 +32,7 @@ function freshGame() {
     phase: "lobby" as const,
     roles: {},
     ready: [],
+    skipVotes: [],
     voyage: 0,
     captainIdx: 0,
     voyages: [] as VoyageRecord[],
@@ -40,6 +42,7 @@ function freshGame() {
     guess: null,
     winner: null,
     winReason: null,
+    deadline: null,
   };
 }
 
@@ -56,6 +59,7 @@ export function join(
   playerId: string,
   rawName: string,
 ): { state: GameState; playerId: string } | string {
+  if (playerId.startsWith("__")) return "Invalid player.";
   const name = cleanName(rawName);
   if (!name) return "Enter a name.";
   const state = structuredClone(prev);
@@ -109,13 +113,28 @@ function shuffle<T>(items: T[], rand: Rand): T[] {
   return a;
 }
 
-const SETTING_KEYS: (keyof Settings)[] = [
-  "doubleScuttle",
-  "spyglass",
-];
+const SETTING_KEYS = ["doubleScuttle", "spyglass", "tableScreen", "narration"] as const;
 
 /** Apply one player action. Returns the new state or an error message. */
-export function reduce(prev: GameState, actor: string, action: Action, rand: Rand = Math.random): Result {
+export function reduce(prev: GameState, actor: string, action: Action, rand: Rand = Math.random, now = Date.now()): Result {
+  const next = apply(prev, actor, action, rand);
+  if (typeof next === "string") return next;
+  return withDeadline(prev, next, now);
+}
+
+/** Starts the discussion timer whenever a new captain starts choosing a team. */
+function withDeadline(prev: GameState, next: GameState, now: number): GameState {
+  const seconds = next.settings.timer ?? 0;
+  if (next.phase !== "propose" || !seconds) {
+    next.deadline = null;
+    return next;
+  }
+  const newTurn = prev.phase !== "propose" || prev.voyage !== next.voyage || captainId(prev) !== captainId(next);
+  if (newTurn || !next.deadline) next.deadline = now + seconds * 1000;
+  return next;
+}
+
+function apply(prev: GameState, actor: string, action: Action, rand: Rand): Result {
   const me = prev.players.find((p) => p.id === actor);
   if (!me) return "You're not in this room.";
   const isHost = prev.hostId === actor;
@@ -131,6 +150,8 @@ export function reduce(prev: GameState, actor: string, action: Action, rand: Ran
         const v = action.settings[k];
         if (typeof v === "boolean") s.settings[k] = v;
       }
+      const t = action.settings.timer;
+      if (typeof t === "number" && TIMER_CHOICES.includes(t)) s.settings.timer = t;
       return s;
     }
 
@@ -177,6 +198,25 @@ export function reduce(prev: GameState, actor: string, action: Action, rand: Ran
         scuttles: null,
         winner: null,
       }));
+      s.phase = s.settings.narration === false ? "reveal" : "intro";
+      return s;
+    }
+
+    case "skipIntro": {
+      if (s.phase !== "intro") return "Not now.";
+      const votes = s.skipVotes ?? [];
+      s.skipVotes = votes.includes(actor) ? votes.filter((id) => id !== actor) : [...votes, actor];
+      if (s.skipVotes.length * 2 > n) {
+        s.skipVotes = [];
+        s.phase = "reveal";
+      }
+      return s;
+    }
+
+    case "deal": {
+      if (s.phase !== "intro") return "Not now.";
+      if (!isHost) return "Only the host can deal the characters.";
+      s.skipVotes = [];
       s.phase = "reveal";
       return s;
     }

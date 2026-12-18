@@ -3,7 +3,8 @@ import Seal, { Rosette } from "../components/Seal";
 import VoyageTrack from "../components/VoyageTrack";
 import type { ScreenProps } from "./Room";
 import { ROLE_FACTION } from "../../shared/rules";
-import { CARD_NAME, FACTION_SHORT, ROLE_NAME, TERMS, WIN_TITLE } from "../../shared/theme";
+import { CARD_NAME, FACTION_SHORT, PLACES, ROLE_NAME, TERMS, WIN_TITLE } from "../../shared/theme";
+import { awards } from "../../shared/awards";
 
 export default function GameOver({ view, send, nameOf, onLeave }: ScreenProps & { onLeave: () => void }) {
   const winner = view.winner!;
@@ -18,6 +19,8 @@ export default function GameOver({ view, send, nameOf, onLeave }: ScreenProps & 
       : view.winReason === "guessRight"
         ? `The Nawabs won three ${TERMS.round.toLowerCase()}s, but ${ROLE_NAME.ringleader} found ${ROLE_NAME.navigator}: ${nameOf(navigator)}.`
         : `The Nawabs won three ${TERMS.round.toLowerCase()}s, and ${ROLE_NAME.ringleader} named ${nameOf(view.guess)}, not ${ROLE_NAME.navigator}.`;
+
+  const prizes = awards(view.voyages, roles, view.winReason);
 
   const order = [...view.players].sort(
     (a, b) => Number(ROLE_FACTION[roles[a.id]] === "mutiny") - Number(ROLE_FACTION[roles[b.id]] === "mutiny"),
@@ -70,27 +73,81 @@ export default function GameOver({ view, send, nameOf, onLeave }: ScreenProps & 
         </ul>
       </Card>
 
-      <SectionLabel>{TERMS.round}s</SectionLabel>
-      <Card className="mb-6">
-        <ul className="divide-y divide-line">
-          {view.voyages.map((v, i) =>
-            v.winner ? (
-              <li key={i} className="px-4 py-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[15px] font-semibold">
-                    {TERMS.round} {i + 1}
-                  </span>
-                  <Pill tone={v.winner}>{FACTION_SHORT[v.winner]}</Pill>
+      {prizes.length > 0 && (
+        <>
+          <SectionLabel>Awards</SectionLabel>
+          <div className="mb-6 grid grid-cols-2 gap-2">
+            {prizes.map((a, k) => (
+              <div
+                key={a.title}
+                className="animate-rise rounded-2xl border border-gold/40 bg-surface p-3 [animation-fill-mode:backwards]"
+                style={{ animationDelay: `${k * 120}ms` }}
+              >
+                <div className="flex items-center gap-2">
+                  <Seal role={roles[a.playerId]} size={28} title={false} />
+                  <p className="truncate text-[14px] font-semibold">{nameOf(a.playerId)}</p>
                 </div>
-                <p className="mt-1 text-[13px] text-muted">
-                  {(v.crew ?? []).map(nameOf).join(", ")} · {v.sails} {CARD_NAME.sail}, {v.scuttles} {CARD_NAME.scuttle}
-                  {v.proposals.length > 1 && ` · ${v.proposals.length - 1} rejected`}
+                <p className="font-display mt-2 text-[18px] leading-tight text-gold">{a.title}</p>
+                <p className="mt-0.5 text-[12px] leading-snug text-muted">{a.detail}</p>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      <SectionLabel>Replay</SectionLabel>
+      <p className="-mt-1 mb-2 px-1 text-[12px] text-muted">
+        Every team and vote. A red ring marks a Company player.
+      </p>
+      <div className="mb-6 space-y-3">
+        {view.voyages.map((v, i) =>
+          v.proposals.length ? (
+            <Card key={i} className="p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-[15px] font-semibold">
+                  {TERMS.round} {i + 1} · {PLACES[i]}
+                </span>
+                {v.winner && <Pill tone={v.winner}>{FACTION_SHORT[v.winner]}</Pill>}
+              </div>
+              <ol className="mt-2 space-y-3">
+                {v.proposals.map((p, k) => (
+                  <li key={k} className="border-t border-line pt-2.5">
+                    <p className="text-[13px] text-muted">
+                      <span className="font-semibold text-ink">{nameOf(p.captain)}</span> chose{" "}
+                      {p.crew.map((id) => (
+                        <span key={id} className={ROLE_FACTION[roles[id]] === "mutiny" ? "font-semibold text-mutiny" : "text-ink"}>
+                          {nameOf(id)}
+                          {id !== p.crew[p.crew.length - 1] ? ", " : ""}
+                        </span>
+                      ))}{" "}
+                      · <span className={p.approved ? "text-fleet" : "text-mutiny"}>{p.approved ? "approved" : "rejected"}</span>
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {view.players.map((pl) =>
+                        pl.id in p.votes ? (
+                          <span
+                            key={pl.id}
+                            className={`inline-flex h-6 items-center gap-1 rounded-full px-2 text-[11px] font-semibold ${
+                              p.votes[pl.id] ? "bg-fleet-soft text-fleet" : "bg-mutiny-soft text-mutiny"
+                            } ${ROLE_FACTION[roles[pl.id]] === "mutiny" ? "ring-[1.5px] ring-mutiny" : ""}`}
+                          >
+                            {p.votes[pl.id] ? "✓" : "✕"} {pl.name}
+                          </span>
+                        ) : null,
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              {v.winner && (
+                <p className="mt-3 border-t border-line pt-2.5 text-[13px] text-muted">
+                  Cards: {v.sails} {CARD_NAME.sail}, {v.scuttles} {CARD_NAME.scuttle}
                 </p>
-              </li>
-            ) : null,
-          )}
-        </ul>
-      </Card>
+              )}
+            </Card>
+          ) : null,
+        )}
+      </div>
 
       {view.spyglass.checks.length > 0 && (
         <>

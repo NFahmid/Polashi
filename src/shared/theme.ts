@@ -6,7 +6,7 @@ import type { Card, Faction, IntelTag, Role } from "./types";
  */
 export const GAME_NAME = "Polashi";
 export const GAME_NAME_BN = "পলাশী";
-export const TAGLINE = "Plassey, 1757. A game of loyalty and betrayal for 5–10 players.";
+export const TAGLINE = "Polashi, 1757. A game of loyalty and betrayal for 5–10 players.";
 
 export const TERMS = {
   round: "Chapter",
@@ -88,6 +88,8 @@ export const INTEL_HEADING: Partial<Record<Role, string>> = {
 export const OPTION_INFO = {
   doubleScuttle: { label: "Chapter 4 needs two Betrayals", note: "With 7 or more players." },
   spyglass: { label: "Guptochor", note: "From chapter 3, the holder checks one player's side." },
+  narration: { label: "Narrator", note: "A voice explains the rules before the deal, and tells the story as you play." },
+  tableScreen: { label: "Table screen", note: "A TV or laptop plays the map, music and scenes. Phones stay quiet." },
 } as const;
 
 /** One line per character for the briefing: who they are and what they see. */
@@ -110,4 +112,15 @@ export const GOAL: Record<Faction, string> = {
 };
 
 /** The five chapters follow the 1757 campaign up the Bhagirathi. */
-export const PLACES = ["Calcutta", "Chandernagore", "Katwa", "Plassey", "Murshidabad"];
+export const PLACES = ["Kolkata", "Chandannagar", "Katowa", "Polashi", "Murshidabad"];
+
+/** Narrator lines shown (and later voiced) as each chapter opens. */
+export const CHAPTER_STORY = [
+  "January 1757. Company ships ride the Hugli, and Kolkata changes hands once more.",
+  "March 1757. Cannon fire over Chandannagar, as the French lose their foothold in Bengal.",
+  "June 1757. The army crosses at Katowa in the rain. Letters pass in secret between the camps.",
+  "23 June 1757. A mango grove at Polashi. Rain soaks the Nawab's powder, and not every general means to fight.",
+  "The road to Murshidabad. Whoever holds the capital holds Bengal.",
+];
+
+export const GAME_START_LINE = "Bengal, 1757. Every face at court hides a loyalty. Look at your character in secret.";

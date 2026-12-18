@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createRoom, join, reduce, setConnected, wins, captainId } from "../src/shared/engine";
 import { CREW_SIZES, FACTION_SPLIT, ROLE_FACTION, buildRoleList, DEFAULT_SETTINGS } from "../src/shared/rules";
-import { intelFor, viewFor } from "../src/shared/view";
+import { TABLE_ID, intelFor, publicView, viewFor } from "../src/shared/view";
 import type { Action, GameState, Role, Settings } from "../src/shared/types";
 
 function seeded(seed: number) {
@@ -24,7 +24,8 @@ function room(n: number, settings: Partial<Settings> = {}, seed = 1): GameState 
     s = r.state;
   }
   s = ok(reduce(s, "p0", { type: "settings", settings }));
-  return ok(reduce(s, "p0", { type: "start" }, seeded(seed)));
+  s = ok(reduce(s, "p0", { type: "start" }, seeded(seed)));
+  return s.phase === "intro" ? ok(reduce(s, "p0", { type: "deal" })) : s;
 }
 
 function act(s: GameState, actor: string, a: Action) {
@@ -331,5 +332,117 @@ describe("redaction", () => {
     expect(v.myRole).toBe(s.roles.p2);
     expect(v.myFaction).toBe(ROLE_FACTION[s.roles.p2]);
     expect(wins(s)).toEqual({ fleet: 0, mutiny: 0 });
+  });
+});
+
+describe("discussion timer", () => {
+  it("starts a fresh deadline for each new captain, and clears outside team picking", () => {
+    let s = room(5, { timer: 60 });
+    expect(s.deadline).toBeNull();
+    for (const p of s.players) s = ok(reduce(s, p.id, { type: "ready" }, Math.random, 1000));
+    expect(s.phase).toBe("propose");
+    expect(s.deadline).toBe(61_000);
+    const first = captainId(s)!;
+    s = ok(reduce(s, first, { type: "propose", crew: ["p0", "p1"] }, Math.random, 5000));
+    expect(s.deadline).toBeNull();
+    for (const p of s.players) s = ok(reduce(s, p.id, { type: "vote", approve: false }, Math.random, 9000));
+    expect(s.phase).toBe("propose");
+    expect(captainId(s)).not.toBe(first);
+    expect(s.deadline).toBe(69_000);
+  });
+
+  it("is off by default and only accepts the offered lengths", () => {
+    expect(allReady(room(5)).deadline).toBeNull();
+    let s = createRoom("ABCD");
+    s = (join(s, "p0", "A") as { state: GameState }).state;
+    s = ok(reduce(s, "p0", { type: "settings", settings: { timer: 45 } }));
+    expect(s.settings.timer).toBe(0);
+    s = ok(reduce(s, "p0", { type: "settings", settings: { timer: 90 } }));
+    expect(s.settings.timer).toBe(90);
+  });
+});
+
+describe("table screen", () => {
+  it("public view never shows a role, card, intel or Guptochor result before the end", () => {
+    for (let seed = 1; seed < 20; seed++) {
+      const n = 5 + (seed % 6);
+      let s = allReady(room(n, { spyglass: true, tableScreen: true }, seed));
+      const rand = seeded(seed * 11);
+      for (let guard = 0; guard < 400 && s.phase !== "over"; guard++) {
+        const v = publicView(s, true);
+        expect(v.myRole).toBeNull();
+        expect(v.myFaction).toBeNull();
+        expect(v.intel).toEqual([]);
+        expect(v.myCard).toBeNull();
+        expect(v.roles).toBeNull();
+        expect(v.spyglass.checks.every((c) => c.result === null)).toBe(true);
+        expect(v.pending?.myVote ?? null).toBeNull();
+        const ids = s.players.map((p) => p.id);
+        if (s.phase === "propose") {
+          const size = s.voyages[s.voyage].crewSize;
+          s = act(s, captainId(s)!, { type: "propose", crew: [...ids].sort(() => rand() - 0.5).slice(0, size) });
+        } else if (s.phase === "vote") {
+          for (const id of ids) s = act(s, id, { type: "vote", approve: rand() < 0.7 });
+        } else if (s.phase === "voyage") {
+          for (const id of s.voyages[s.voyage].crew!) {
+            s = act(s, id, { type: "play", card: ROLE_FACTION[s.roles[id]] === "mutiny" && rand() < 0.5 ? "scuttle" : "sail" });
+          }
+        } else if (s.phase === "spyglass") {
+          const h = s.spyglass.holder!;
+          s = act(s, h, { type: "spyglass", target: ids.find((id) => id !== h && !s.spyglass.previous.includes(id))! });
+        } else if (s.phase === "guess") {
+          s = act(s, byRole(s, "ringleader")[0], { type: "guess", target: byRole(s, "siraj")[0] });
+        }
+      }
+      expect(publicView(s).roles).not.toBeNull();
+    }
+  });
+
+  it("no player can take the table's id", () => {
+    expect(join(createRoom("ABCD"), TABLE_ID, "Sneaky")).toMatch(/Invalid/);
+  });
+});
+
+describe("intro briefing", () => {
+  function lobby(narration: boolean) {
+    let s = createRoom("ABCD");
+    for (let i = 0; i < 5; i++) s = (join(s, `p${i}`, `P${i}`) as { state: GameState }).state;
+    return ok(reduce(s, "p0", { type: "settings", settings: { narration } }));
+  }
+
+  it("comes before the reveal and hides every character until the host deals", () => {
+    let s = ok(reduce(lobby(true), "p0", { type: "start" }, seeded(4)));
+    expect(s.phase).toBe("intro");
+    for (const p of s.players) {
+      const v = viewFor(s, p.id);
+      expect(v.myRole).toBeNull();
+      expect(v.myFaction).toBeNull();
+      expect(v.intel).toEqual([]);
+      expect(v.inPlay).toHaveLength(5);
+    }
+    expect(reduce(s, "p0", { type: "ready" })).toMatch(/Not now/);
+    expect(reduce(s, "p1", { type: "deal" })).toMatch(/host/);
+    s = ok(reduce(s, "p0", { type: "deal" }));
+    expect(s.phase).toBe("reveal");
+    expect(viewFor(s, "p1").myRole).not.toBeNull();
+  });
+
+  it("is skipped when more than half the players vote to skip", () => {
+    let s = ok(reduce(lobby(true), "p0", { type: "start" }, seeded(4)));
+    s = ok(reduce(s, "p1", { type: "skipIntro" }));
+    s = ok(reduce(s, "p2", { type: "skipIntro" }));
+    // A vote can be taken back.
+    s = ok(reduce(s, "p2", { type: "skipIntro" }));
+    expect(viewFor(s, "p3").skipVotes).toEqual(["p1"]);
+    s = ok(reduce(s, "p2", { type: "skipIntro" }));
+    expect(s.phase).toBe("intro"); // 2 of 5 is not more than half
+    s = ok(reduce(s, "p3", { type: "skipIntro" }));
+    expect(s.phase).toBe("reveal");
+    expect(viewFor(s, "p3").skipVotes).toEqual([]);
+    expect(reduce(s, "p4", { type: "skipIntro" })).toMatch(/Not now/);
+  });
+
+  it("is skipped when narration is off", () => {
+    expect(ok(reduce(lobby(false), "p0", { type: "start" }, seeded(4))).phase).toBe("reveal");
   });
 });

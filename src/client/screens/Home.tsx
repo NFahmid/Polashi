@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button, Card } from "../components/ui";
 import { Rosette } from "../components/Seal";
+import { unlockAudio } from "../media/sfx";
 import { savedName } from "../session";
 import { cleanName, NAME_MAX } from "../../shared/engine";
 import { GAME_NAME, GAME_NAME_BN, TAGLINE } from "../../shared/theme";
@@ -25,7 +26,7 @@ export default function Home({ code, notice, onCreate, onJoin, onClearCode }: Pr
   const codeOk = CODE_PATTERN.test(joinCode);
 
   return (
-    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10">
+    <main onPointerDown={unlockAudio} className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10">
       <header className="mb-10 text-center">
         <Rosette size={64} className="mx-auto mb-3 text-gold" />
         <p className="font-bangla text-[44px] leading-tight text-ink" lang="bn">{GAME_NAME_BN}</p>

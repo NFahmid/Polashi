@@ -1,7 +1,7 @@
 import type { PlayerView } from "../../shared/types";
 import { FACTION_SHORT, PLACES, TERMS } from "../../shared/theme";
 
-/** Stops along the river, left (Calcutta, downstream) to right (Murshidabad). */
+/** Stops along the river, left (Kolkata, downstream) to right (Murshidabad). */
 const STOPS: [number, number][] = [
   [38, 92],
   [104, 70],
@@ -55,6 +55,44 @@ export default function VoyageTrack({ view }: { view: PlayerView }) {
         <path d={RIVER} fill="none" stroke="var(--color-river)" strokeOpacity="0.45" strokeWidth="14" strokeLinecap="round" />
         <path d={RIVER} fill="none" stroke="var(--color-river)" strokeWidth="2" strokeLinecap="round" />
         <path d={curve(STOPS)} fill="none" stroke="var(--color-gold)" strokeWidth="1.5" strokeDasharray="1 5" strokeLinecap="round" />
+
+        {view.phase !== "over" && view.voyage === 3 && (
+          <g aria-hidden>
+            {Array.from({ length: 34 }, (_, i) => (
+              <line
+                key={i}
+                x1={(i * 53) % 340}
+                y1={-10}
+                x2={(i * 53) % 340 - 4}
+                y2={4}
+                stroke="var(--color-river)"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                className="animate-[rain-map_1100ms_linear_infinite]"
+                style={{ animationDelay: `${(i * 97) % 1100}ms` }}
+              />
+            ))}
+          </g>
+        )}
+
+        {view.voyages.map((v, i) =>
+          v.winner === "mutiny" ? (
+            <g key={`smoke-${i}`} aria-hidden>
+              {[0, 1, 2].map((k) => (
+                <circle
+                  key={k}
+                  cx={STOPS[i][0] + (k - 1) * 6}
+                  cy={STOPS[i][1] - 20}
+                  r={4 + k}
+                  fill="var(--color-faint)"
+                  opacity="0.35"
+                  className="animate-[smoke_2.6s_ease-out_infinite]"
+                  style={{ animationDelay: `${k * 700}ms`, transformBox: "fill-box", transformOrigin: "center" }}
+                />
+              ))}
+            </g>
+          ) : null,
+        )}
 
         {view.voyages.map((v, i) => {
           const [x, y] = STOPS[i];
@@ -111,6 +149,20 @@ export default function VoyageTrack({ view }: { view: PlayerView }) {
             </g>
           );
         })}
+        {view.phase !== "over" && (
+          <g
+            aria-hidden
+            style={{
+              transform: `translate(${STOPS[Math.min(view.voyage, 4)][0] - 34}px, ${STOPS[Math.min(view.voyage, 4)][1] - 34}px)`,
+              transition: "transform 1.4s cubic-bezier(0.4, 0, 0.2, 1)",
+            }}
+          >
+            <g className="animate-[march_1.2s_ease-in-out_infinite]">
+              <path d="M6 2 V22" stroke="var(--color-ink)" strokeWidth="1.6" strokeLinecap="round" />
+              <path d="M6.8 2.5 H18 L15 6.5 L18 10.5 H6.8 Z" fill="var(--color-gold)" />
+            </g>
+          </g>
+        )}
       </svg>
       <div className="flex items-center justify-between border-t border-line px-4 py-2.5 text-[13px]">
         <span className="font-semibold">

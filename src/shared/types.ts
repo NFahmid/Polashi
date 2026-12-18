@@ -16,6 +16,8 @@ export type Card = "sail" | "scuttle";
 
 export type Phase =
   | "lobby"
+  /** The spoken rules briefing, before characters are shown. */
+  | "intro"
   | "reveal"
   | "propose"
   | "vote"
@@ -28,6 +30,12 @@ export interface Settings {
   /** Voyage 4 needs two Scuttles to fail when 7+ players. */
   doubleScuttle: boolean;
   spyglass: boolean;
+  /** Seconds of discussion before each team proposal; 0 = no timer. */
+  timer: number;
+  /** A shared TV/laptop screen plays the media; phones stay quiet. */
+  tableScreen: boolean;
+  /** Spoken rules briefing before the characters are dealt. */
+  narration: boolean;
 }
 
 export interface Player {
@@ -71,6 +79,8 @@ export interface GameState {
   phase: Phase;
   roles: Record<string, Role>;
   ready: string[];
+  /** Players who voted to skip the spoken briefing. */
+  skipVotes?: string[];
   voyage: number;
   captainIdx: number;
   voyages: VoyageRecord[];
@@ -80,6 +90,8 @@ export interface GameState {
   guess: string | null;
   winner: Faction | null;
   winReason: WinReason | null;
+  /** When the discussion timer runs out (ms since epoch), or null. Visual only. */
+  deadline: number | null;
 }
 
 export type IntelTag = "mutiny" | "castaway" | "navigatorOrSiren";
@@ -101,6 +113,7 @@ export interface PlayerView {
   myFaction: Faction | null;
   intel: Intel[];
   ready: string[];
+  skipVotes: string[];
   voyage: number;
   captainId: string | null;
   voyages: VoyageRecord[];
@@ -115,16 +128,23 @@ export interface PlayerView {
   guess: string | null;
   winner: Faction | null;
   winReason: WinReason | null;
+  /** When the discussion timer runs out (ms since epoch), or null. Visual only. */
+  deadline: number | null;
   /** Only filled in once the game is over. */
   roles: Record<string, Role> | null;
   /** Which characters are dealt this game, in a fixed order (not who has them). */
   inPlay: Role[];
+  /** A table screen is on and connected, so phones stay quiet. */
+  tableOnline: boolean;
 }
 
 export type Action =
   | { type: "settings"; settings: Partial<Settings> }
   | { type: "start" }
   | { type: "ready" }
+  | { type: "deal" }
+  /** Vote to skip the briefing (again to take it back). More than half skips it. */
+  | { type: "skipIntro" }
   | { type: "propose"; crew: string[] }
   | { type: "vote"; approve: boolean }
   | { type: "play"; card: Card }
@@ -137,6 +157,8 @@ export type Action =
 
 export type ClientMessage =
   | { type: "join"; playerId: string; name: string; create?: boolean }
+  /** A shared table screen: watches the public game, takes no seat. */
+  | { type: "watch" }
   | Action;
 
 export type ServerMessage =

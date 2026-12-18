@@ -1,0 +1,12 @@
+# chapter4-plassey (8 s, 16:9)
+
+## Prompt v1
+Cinematic live-action historical film shot, Bengal, 23 June 1757, the Battle of Plassey. A slow push-in through a dense mango grove during a heavy monsoon downpour. In the foreground, a crew of Indian gunners in turbans and cotton tunics frantically throw oiled canvas over brass cannon on wooden carriages, but the gunpowder barrels are already soaked and steaming. Through the trees in the far distance, a thin line of British redcoats and sepoys waits behind a mud embankment. Low grey sky, rain sheets, wet earth, muted greens and greys with scarlet only on the distant redcoats. Shallow depth of field, 35mm film grain, natural light. Sound: heavy rain, distant thunder, muffled war drums, a horse whinnying, and a low tense orchestral drone with a tanpura. No dialogue, no on-screen text, no gore.
+
+## Review notes
+(filled in after each generation)
+- 2026-12-15, v1 in the Gemini app (Create video): "I seem to be encountering an error", twice. Unclear whether battle content or a tool problem; tested with a peaceful scene next.
+
+## Prompt v2 (calmer wording: no "battle", "war" or "frantic")
+Cinematic live-action historical film shot, Bengal, June 1757. A slow push-in through a dense mango grove in a heavy monsoon downpour. In the foreground, Indian artillerymen in turbans and cotton tunics pull oiled canvas over large brass cannon on wooden carriages, while wooden powder barrels sit soaked and steaming in the rain. Far away through the trees, a distant line of soldiers in red coats stands behind a mud bank, blurred by rain. Low grey sky, sheets of rain, wet earth, muted greens and greys. Shallow depth of field, 35mm film grain, natural light. Sound: heavy rain on leaves, distant thunder, slow deep drums, a horse snorting, and a low tense orchestral drone with a tanpura. No dialogue, no on-screen text.
+- 2026-12-15, v2 in the Gemini app: generated first try (the gentler wording got past the filter). 10.0 s, 1280×720, 8.7 MB, audio present (-22 dB mean). Frame review: artillerymen in turbans cover a brass cannon in a mango grove; steaming powder barrels; distant redcoats with white crossbelts behind a mud bank; no text, watermark or modern objects; hands and faces natural. Weak point: rain reads as mist, not a downpour, and the cannon is smaller than "large". **Candidate.** For v3, try "heavy visible rain streaks and splashing puddles".

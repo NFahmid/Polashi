@@ -18,10 +18,14 @@ const opt = (name: string, fallback?: string) => {
   return i >= 0 ? args[i + 1] : fallback;
 };
 const flag = (name: string) => args.includes(`--${name}`);
+/** How long a host bot lets the spoken briefing run before dealing (ms). */
+const introWait = Number(opt("intro-wait") ?? 1500);
 
 const host = opt("host", "localhost:5173")!;
 const room = opt("room")?.toUpperCase();
 const count = Number(opt("n", "4"));
+/** With --start, start once this many players (bots and people) are in. */
+const startAt = Number(opt("start-at", String(count)));
 const create = flag("create");
 const autoStart = flag("start");
 const delay = Number(opt("delay", "400"));
@@ -72,10 +76,14 @@ function bot(i: number) {
         if (i === 0 && create && v.hostId === v.me) {
           if (Object.keys(settings).length && Object.entries(settings).some(([k, val]) => v.settings[k as keyof Settings] !== val)) {
             send({ type: "settings", settings });
-          } else if (autoStart && v.players.length >= count) {
+          } else if (autoStart && v.players.length >= startAt) {
             send({ type: "start" });
           }
         }
+        return;
+      case "intro":
+        // The host bot deals after --intro-wait ms (default 1.5 s); bots never vote to skip.
+        if (v.hostId === v.me) setTimeout(() => send({ type: "deal" }), introWait);
         return;
       case "reveal":
         if (!v.ready.includes(v.me)) send({ type: "ready" });

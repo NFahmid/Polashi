@@ -1,0 +1,122 @@
+{
+  "style": "media/style.md",
+  "assets": [
+    {
+      "id": "narration-test",
+      "kind": "voice",
+      "text": "June, 1757. Rain falls on the mango grove at Plassey, and not every general means to fight.",
+      "tool": "Google AI Studio \u00b7 Generate speech \u00b7 gemini-3.8-flash-tts",
+      "variants": [
+        "media/raw/narration-test/neno.wav",
+        "media/raw/narration-test/riko.wav"
+      ],
+      "status": "superseded: Neno chosen",
+      "notes": "Neno: deep and velvety. Riko: storyteller, confident and clear, deep. 9.3 s each, natural pauses."
+    },
+    {
+      "id": "narration-bangla",
+      "kind": "voice",
+      "tool": "AI Studio \u00b7 gemini-3.8-flash-tts \u00b7 Neno + Bengali-accent style (media/style.md)",
+      "variants": [
+        "media/raw/narration-bangla/neno-roman.wav",
+        "media/raw/narration-bangla/neno-bangla-script.wav"
+      ],
+      "status": "chosen: B (Bangla script)"
+    },
+    {
+      "id": "chapter4-plassey",
+      "kind": "still",
+      "prompt": "media/prompts/stills/scenes.md",
+      "gemini_chat": "https://gemini.google.com/app/2c03b191baf2254c",
+      "status": "approved (v2), in public/stills",
+      "source": "media/raw/stills/chapter4-plassey-v2.jpg",
+      "web": "public/stills/chapter4-plassey.webp"
+    },
+    {
+      "id": "intro-court",
+      "kind": "still",
+      "prompt": "media/prompts/stills/scenes.md",
+      "gemini_chat": "https://gemini.google.com/app/700a21cf8be8a526",
+      "status": "in game \u00b7 good: whispering courtiers, Nawab out of focus",
+      "source": "media/raw/stills/intro-court-v1.jpg",
+      "web": "public/stills/intro-court.webp"
+    },
+    {
+      "id": "chapter1-calcutta",
+      "kind": "still",
+      "prompt": "media/prompts/stills/scenes.md",
+      "gemini_chat": "https://gemini.google.com/app/6f2d54862869445f",
+      "status": "in game \u00b7 good",
+      "source": "media/raw/stills/chapter1-calcutta-v1.jpg",
+      "web": "public/stills/chapter1-calcutta.webp"
+    },
+    {
+      "id": "chapter2-chandernagore",
+      "kind": "still",
+      "prompt": "media/prompts/stills/scenes.md",
+      "gemini_chat": "https://gemini.google.com/app/ffab7e08d30cfa4d",
+      "status": "in game \u00b7 good",
+      "source": "media/raw/stills/chapter2-chandernagore-v1.jpg",
+      "web": "public/stills/chapter2-chandernagore.webp"
+    },
+    {
+      "id": "chapter3-katwa",
+      "kind": "still",
+      "prompt": "media/prompts/stills/scenes.md",
+      "gemini_chat": "https://gemini.google.com/app/eef5986a81e167ba",
+      "status": "in game \u00b7 usable; re-roll: add rain, looser crowd",
+      "source": "media/raw/stills/chapter3-katwa-v1.jpg",
+      "web": "public/stills/chapter3-katwa.webp"
+    },
+    {
+      "id": "chapter5-murshidabad",
+      "kind": "still",
+      "prompt": "media/prompts/stills/scenes.md",
+      "gemini_chat": "https://gemini.google.com/app/8dc0ab4f0cad4fd3",
+      "status": "in game \u00b7 good",
+      "source": "media/raw/stills/chapter5-murshidabad-v1.jpg",
+      "web": "public/stills/chapter5-murshidabad.webp"
+    },
+    {
+      "id": "final-guess",
+      "kind": "still",
+      "prompt": "media/prompts/stills/scenes.md",
+      "gemini_chat": "https://gemini.google.com/app/9f8cbd83158b6322",
+      "status": "in game \u00b7 good, slightly polished",
+      "source": "media/raw/stills/final-guess-v1.jpg",
+      "web": "public/stills/final-guess.webp"
+    },
+    {
+      "id": "end-company",
+      "kind": "still",
+      "prompt": "media/prompts/stills/scenes.md",
+      "gemini_chat": "https://gemini.google.com/app/ee4dcc232f59b60a",
+      "status": "in game \u00b7 good",
+      "source": "media/raw/stills/end-company-v1.jpg",
+      "web": "public/stills/end-company.webp"
+    },
+    {
+      "id": "end-nawab",
+      "kind": "still",
+      "prompt": "media/prompts/stills/scenes.md",
+      "gemini_chat": "https://gemini.google.com/app/7f0df3fb3465f1ae",
+      "status": "in game \u00b7 usable; re-roll: varied clothes",
+      "source": "media/raw/stills/end-nawab-v1.jpg",
+      "web": "public/stills/end-nawab.webp"
+    },
+    {
+      "id": "narration",
+      "kind": "voice",
+      "tool": "AI Studio \u00b7 gemini-3.8-flash-tts \u00b7 Neno + Bengali-accent style, names in Bangla script",
+      "script": "src/client/media/narration.ts",
+      "takes": [
+        "media/raw/narration/take1.wav",
+        "media/raw/narration/take2.wav",
+        "media/raw/narration/take3.wav"
+      ],
+      "split": "scripts/media/split_take.py (cuts aligned to expected line lengths)",
+      "web": "public/voice/*.mp3",
+      "status": "in game \u00b7 needs a listen"
+    }
+  ]
+}

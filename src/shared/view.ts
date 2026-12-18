@@ -1,4 +1,4 @@
-import { ROLE_FACTION, ROLE_ORDER } from "./rules";
+import { DEFAULT_SETTINGS, ROLE_FACTION, ROLE_ORDER } from "./rules";
 import { captainId } from "./engine";
 import type { GameState, Intel, PlayerView } from "./types";
 
@@ -26,20 +26,31 @@ export function intelFor(state: GameState, me: string): Intel[] {
  * The security boundary: build the state one player may see.
  * Never include other players' roles, cards, votes-in-progress or spy results.
  */
-export function viewFor(state: GameState, me: string): PlayerView {
+/** The pseudo-player a table screen sees the game as. Player ids may not start with "__". */
+export const TABLE_ID = "__table__";
+
+/** What a shared table screen may show: exactly what any player can see about everyone else. */
+export function publicView(state: GameState, tableOnline = false): PlayerView {
+  return viewFor(state, TABLE_ID, tableOnline);
+}
+
+export function viewFor(state: GameState, me: string, tableOnline = false): PlayerView {
   const over = state.phase === "over";
-  const myRole = state.roles[me] ?? null;
+  // During the spoken briefing nobody has looked at their character yet.
+  const hidden = state.phase === "intro";
+  const myRole = hidden ? null : (state.roles[me] ?? null);
   return {
     code: state.code,
     me,
     hostId: state.hostId,
     players: state.players.map((p) => ({ ...p })),
-    settings: { ...state.settings },
+    settings: { ...DEFAULT_SETTINGS, ...state.settings },
     phase: state.phase,
     myRole,
     myFaction: myRole ? ROLE_FACTION[myRole] : null,
-    intel: intelFor(state, me),
+    intel: hidden ? [] : intelFor(state, me),
     ready: [...state.ready],
+    skipVotes: [...(state.skipVotes ?? [])],
     voyage: state.voyage,
     captainId: state.phase === "lobby" ? null : captainId(state),
     voyages: structuredClone(state.voyages),
@@ -66,6 +77,8 @@ export function viewFor(state: GameState, me: string): PlayerView {
     winner: state.winner,
     winReason: state.winReason,
     roles: over ? { ...state.roles } : null,
+    deadline: state.deadline ?? null,
+    tableOnline,
     inPlay: ROLE_ORDER.filter((r) => Object.values(state.roles).includes(r)),
   };
 }

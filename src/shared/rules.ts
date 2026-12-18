@@ -41,7 +41,12 @@ export const ROLE_FACTION: Record<Role, Faction> = {
 export const DEFAULT_SETTINGS: Settings = {
   doubleScuttle: true,
   spyglass: false,
+  timer: 0,
+  tableScreen: false,
+  narration: true,
 };
+
+export const TIMER_CHOICES = [0, 60, 90, 120];
 
 /** The five characters in every game (the 5-player set: 3 Nawab, 2 EIC). */
 export const BASE_FLEET: Role[] = ["siraj", "navigator", "firstMate"];

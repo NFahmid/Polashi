@@ -4,3 +4,5 @@ dist
 .dev.vars
 *.tsbuildinfo
 *.log
+media/raw/
+brag-output/

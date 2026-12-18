@@ -14,8 +14,13 @@ import {
 } from "../../shared/theme";
 
 /** The player's secret character. Shows a card back until tapped, so nobody nearby sees it. */
-export default function RoleCard({ view, nameOf, children }: ScreenProps & { children?: ReactNode }) {
-  const [shown, setShown] = useState(false);
+export default function RoleCard({
+  view,
+  nameOf,
+  children,
+  defaultShown = false,
+}: ScreenProps & { children?: ReactNode; defaultShown?: boolean }) {
+  const [shown, setShown] = useState(defaultShown);
   const role = view.myRole;
   const faction = view.myFaction;
   if (!role || !faction) return null;

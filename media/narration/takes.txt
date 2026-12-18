@@ -1,0 +1,58 @@
+=== take 1 (13 lines)
+Bengal, 1757. The young নবাব সিরাজউদ্দৌলা rules from মুর্শিদাবাদ... but his court is full of secrets.
+<long pause>
+Around this table sit two sides. Most of you are loyal to the নবাব. A few secretly serve the East India Company... and they know each other.
+<long pause>
+These are the characters in play tonight.
+<long pause>
+নবাব সিরাজউদ্দৌলা. Loyal to Bengal, with no secret knowledge.
+<long pause>
+মীর মদন, the নবাব's most faithful commander. He knows the Company's men... all except রায়দুর্লভ. But he must stay hidden.
+<long pause>
+মোহনলাল. He sees two faces, মীর মদন and ঘসেটি বেগম... but cannot tell which is which.
+<long pause>
+লুৎফুন্নেসা বেগম, the নবাব's wife. Loyal, with no secret knowledge.
+<long pause>
+Sinfray, the French gunner who fights for the নবাব. Loyal, with no secret knowledge.
+<long pause>
+Debshi, loyal to the নবাব, with no secret knowledge.
+<long pause>
+মীর জাফর, commander of the army... and leader of the Company's plot. He knows his allies.
+<long pause>
+ঘসেটি বেগম, the নবাব's aunt. She knows the Company's men... and to মোহনলাল, she looks like মীর মদন.
+<long pause>
+রায়দুর্লভ. He knows the Company's men, and মীর মদন cannot see him.
+<long pause>
+উমিচাঁদ, the merchant. He serves the Company but knows no one... though they know him.
+=== take 2 (9 lines)
+Each chapter, the captain chooses a team, and everyone votes. If the team is approved, its members secretly play Success... or Betrayal. A single Betrayal loses the chapter.
+<long pause>
+Win three chapters, and the নবাব's side holds Bengal. Three betrayals, and the Company takes it.
+<long pause>
+But even if the নবাব's side wins, মীর জাফর gets one last chance. If he can name মীর মদন... the Company wins.
+<long pause>
+Now, look at your character in secret. And trust no one.
+<long pause>
+January, 1757. Company ships ride the হুগলি, and কলকাতা changes hands once more.
+<long pause>
+March, 1757. Cannon fire over চন্দননগর, as the French lose their foothold in Bengal.
+<long pause>
+June, 1757. The army crosses at কাটোয়া in the rain. Letters pass in secret between the camps.
+<long pause>
+The twenty-third of June, 1757. A mango grove at পলাশী. Rain soaks the নবাব's powder... and not every general means to fight.
+<long pause>
+The road to মুর্শিদাবাদ. Whoever holds the capital... holds Bengal.
+=== take 3 (7 lines)
+The team is approved.
+<long pause>
+Rejected. The captaincy passes on.
+<long pause>
+Success. The chapter goes to the নবাব.
+<long pause>
+Betrayal... The chapter falls to the Company.
+<long pause>
+Three chapters to the নবাব... but it is not over. মীর জাফর has one chance to find মীর মদন.
+<long pause>
+The নবাব holds Bengal.
+<long pause>
+The Company takes Bengal.

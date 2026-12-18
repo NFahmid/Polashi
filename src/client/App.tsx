@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import Home from "./screens/Home";
 import RoomScreen from "./screens/Room";
 import Backdrop from "./components/Backdrop";
+import Table from "./screens/Table";
+import ScenePreview from "./screens/ScenePreview";
+import BragVideo from "./screens/BragVideo";
 import { loadSession, newCode, saveName, saveSession } from "./session";
 import type { Fatal } from "./net/useRoom";
 import { CODE_PATTERN } from "../shared/types";
@@ -24,7 +27,28 @@ function go(path: string, replace = false) {
   else window.history.pushState(null, "", path);
 }
 
+function tableCodeFromPath(): string | null {
+  const m = window.location.pathname.match(/^\/r\/([A-Za-z]{4})\/table\/?$/);
+  const code = m?.[1].toUpperCase() ?? null;
+  return code && CODE_PATTERN.test(code) ? code : null;
+}
+
 export default function App() {
+  if (import.meta.env.DEV && window.location.pathname === "/dev/scenes") return <ScenePreview />;
+  if (import.meta.env.DEV && window.location.pathname === "/dev/brag") return <BragVideo />;
+  const tableCode = tableCodeFromPath();
+  if (tableCode) {
+    return (
+      <>
+        <Backdrop />
+        <Table code={tableCode} />
+      </>
+    );
+  }
+  return <PlayerApp />;
+}
+
+function PlayerApp() {
   const [pathCode, setPathCode] = useState(codeFromPath);
   const [entry, setEntry] = useState<Entry | null>(() => {
     const s = loadSession();

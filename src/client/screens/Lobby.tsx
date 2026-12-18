@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Button, Card, Pill, SectionLabel, Toggle } from "../components/ui";
 import type { ScreenProps } from "./Room";
-import { BASE_FLEET, BASE_MUTINY, EXTRA_FLEET, EXTRA_MUTINY, FACTION_SPLIT, MAX_PLAYERS, MIN_PLAYERS } from "../../shared/rules";
+import { BASE_FLEET, BASE_MUTINY, EXTRA_FLEET, EXTRA_MUTINY, FACTION_SPLIT, MAX_PLAYERS, MIN_PLAYERS, TIMER_CHOICES } from "../../shared/rules";
 import { FACTION_SHORT, OPTION_INFO, ROLE_NAME } from "../../shared/theme";
 import type { Faction, Role, Settings } from "../../shared/types";
 
 const RULE_KEYS = ["doubleScuttle", "spyglass"] as const;
+const SHOW_KEYS = ["narration", "tableScreen"] as const;
 
 export default function Lobby({ view, send, nameOf, onLeave }: ScreenProps & { onLeave: () => void }) {
   const [copied, setCopied] = useState(false);
@@ -106,6 +107,51 @@ export default function Lobby({ view, send, nameOf, onLeave }: ScreenProps & { o
           {RULE_KEYS.map((k) => (
             <SettingRow key={k} k={k} value={view.settings[k]} disabled={!isHost} onChange={set} />
           ))}
+          <li className="px-4 py-3">
+            <p className="text-[15px] font-medium">Discussion timer</p>
+            <p className="text-[13px] text-muted">Before each team is proposed. Nothing happens when it ends.</p>
+            <div role="radiogroup" aria-label="Discussion timer" className="mt-2.5 grid grid-cols-4 gap-1 rounded-full bg-fill p-1">
+              {TIMER_CHOICES.map((t) => (
+                <button
+                  key={t}
+                  role="radio"
+                  aria-checked={view.settings.timer === t}
+                  disabled={!isHost}
+                  onClick={() => send({ type: "settings", settings: { timer: t } })}
+                  className={`h-8 rounded-full text-[13px] font-semibold transition-colors ${
+                    view.settings.timer === t ? "bg-surface text-ink shadow-[0_1px_3px_rgba(0,0,0,0.12)]" : "text-muted"
+                  }`}
+                >
+                  {t ? `${t}s` : "Off"}
+                </button>
+              ))}
+            </div>
+          </li>
+        </ul>
+      </Card>
+
+      <div className="mt-6" />
+      <SectionLabel>Show</SectionLabel>
+      <Card>
+        <ul className="divide-y divide-line">
+          {SHOW_KEYS.map((k) => (
+            <SettingRow key={k} k={k} value={view.settings[k]} disabled={!isHost} onChange={set} />
+          ))}
+          {view.settings.tableScreen && (
+            <li className="flex items-center justify-between gap-3 px-4 py-3">
+              <span className="min-w-0 text-[13px] text-muted">
+                Open <span className="font-semibold text-ink">{window.location.host}/r/{view.code}/table</span> on the shared screen.
+              </span>
+              <a
+                href={`/r/${view.code}/table`}
+                target="_blank"
+                rel="noreferrer"
+                className="shrink-0 rounded-full border border-line px-3 py-1.5 text-[13px] font-semibold"
+              >
+                Open
+              </a>
+            </li>
+          )}
         </ul>
       </Card>
 

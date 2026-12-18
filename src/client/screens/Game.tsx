@@ -2,8 +2,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "../components/ui";
 import PlayerList, { lastProposal } from "../components/PlayerList";
 import VoyageTrack from "../components/VoyageTrack";
+import { play } from "../media/sfx";
+import Countdown from "../components/Countdown";
 import type { ScreenProps } from "./Room";
-import { CARD_NAME, FACTION_SHORT, ROLE_NAME, TERMS, WIN_TITLE } from "../../shared/theme";
+import { CARD_NAME, CHAPTER_STORY, FACTION_SHORT, PLACES, ROLE_NAME, TERMS, WIN_TITLE } from "../../shared/theme";
 import type { PlayerView } from "../../shared/types";
 
 type Mode = "crew" | "spy" | "guess" | null;
@@ -99,6 +101,16 @@ export default function Game({ view, send, nameOf }: ScreenProps) {
   const resetKey = `${view.phase}:${view.voyage}:${view.voyages[view.voyage]?.proposals.length}`;
   useEffect(() => setSelected([]), [resetKey]);
 
+  // Soft chime when it's your public turn: proposing as captain, or voting.
+  // Never for card play or the final guess, which must stay silent.
+  const myTurn =
+    (view.phase === "propose" && view.captainId === view.me) || (view.phase === "vote" && view.pending?.myVote === null);
+  useEffect(() => {
+    if (!myTurn) return;
+    const t = setTimeout(() => play("turn"), 600);
+    return () => clearTimeout(t);
+  }, [myTurn, resetKey]);
+
   const size = view.voyages[view.voyage]?.crewSize ?? 0;
   const knownMutiny = new Set(view.intel.map((i) => i.playerId));
 
@@ -123,6 +135,15 @@ export default function Game({ view, send, nameOf }: ScreenProps) {
   return (
     <div className="flex flex-1 flex-col gap-4 px-4 pt-2 pb-48">
       <VoyageTrack view={view} />
+      {view.phase === "propose" && view.deadline && <Countdown deadline={view.deadline} />}
+      {view.phase === "propose" && view.voyages[view.voyage]?.proposals.length === 0 && (
+        <div className="relative animate-rise overflow-hidden rounded-2xl border border-gold/40 bg-gold-soft/60 px-4 py-3">
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-gold uppercase">
+            {TERMS.round} {view.voyage + 1} · {PLACES[view.voyage]}
+          </p>
+          <p className="font-display mt-0.5 text-[18px] leading-snug">{CHAPTER_STORY[view.voyage]}</p>
+        </div>
+      )}
       {news.length > 0 && (
         <div className="space-y-1 px-1 text-[14px] text-muted">
           {news.map((n, i) => (

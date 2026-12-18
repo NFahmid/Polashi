@@ -1,6 +1,6 @@
 # Polashi (পলাশী)
 
-A free, browser-based version of **Polashi**, the hidden-role game set during the Battle of Plassey in 1757. Play with 5–10 friends on any phone or laptop. Nobody needs an account or an app: one person creates a room and shares the link.
+A free, browser-based version of **Polashi**, the hidden-role game set during the Battle of Polashi (Plassey) in 1757. Play with 5–10 friends on any phone or laptop. Nobody needs an account or an app: one person creates a room and shares the link.
 
 **[▶ Play now: polashi.pouulashi.workers.dev](https://polashi.pouulashi.workers.dev)**
 
@@ -30,7 +30,7 @@ A free, browser-based version of **Polashi**, the hidden-role game set during th
 - **Reconnects automatically.** Reloading the page or losing signal puts you back in your seat.
 - **Made for phones.** The layout is built for portrait screens and also works on desktop.
 - **Briefing at the start.** Each player sees their goal, which characters are in the game, and what each one can see.
-- **Campaign map.** The five chapters follow the 1757 route from Calcutta to Murshidabad.
+- **Campaign map.** The five chapters follow the 1757 route from Kolkata to Murshidabad.
 - **Cheap to host.** It runs on Cloudflare's free tier.
 
 ## How to play

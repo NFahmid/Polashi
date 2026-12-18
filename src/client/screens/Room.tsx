@@ -3,8 +3,12 @@ import { useRoom, type Fatal } from "../net/useRoom";
 import { Button, Sheet } from "../components/ui";
 import RoleCard from "../components/RoleCard";
 import Briefing from "../components/Briefing";
+import Stage from "../media/Stage";
+import { unlockAudio } from "../media/sfx";
+import { setPrefs, usePrefs } from "../media/prefs";
 import Lobby from "./Lobby";
 import Reveal from "./Reveal";
+import Intro from "./Intro";
 import Game from "./Game";
 import GameOver from "./GameOver";
 import { GAME_NAME } from "../../shared/theme";
@@ -32,6 +36,7 @@ export default function RoomScreen({ code, name, create, onFatal, onLeave }: Pro
   );
   const { view, online, toast, send } = useRoom(code, name, create, handleFatal);
   const [roleOpen, setRoleOpen] = useState(false);
+  const prefs = usePrefs();
 
   if (!view) {
     return (
@@ -43,7 +48,7 @@ export default function RoomScreen({ code, name, create, onFatal, onLeave }: Pro
 
   const nameOf = (id: string | null | undefined) => view.players.find((p) => p.id === id)?.name ?? "Someone";
   const props: ScreenProps = { view, send, nameOf };
-  const inGame = view.phase !== "lobby" && view.phase !== "over" && view.phase !== "reveal";
+  const inGame = view.phase !== "lobby" && view.phase !== "over" && view.phase !== "reveal" && view.phase !== "intro";
   const leave = () => {
     leaving.current = true;
     send({ type: "leave" });
@@ -51,10 +56,21 @@ export default function RoomScreen({ code, name, create, onFatal, onLeave }: Pro
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col">
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col" onPointerDown={unlockAudio}>
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-bg/90 px-4 backdrop-blur-md">
         <span className="font-display text-[22px] leading-none">{GAME_NAME}</span>
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => setPrefs({ sound: !prefs.sound })}
+            aria-label={prefs.sound ? "Mute sound" : "Turn sound on"}
+            aria-pressed={!prefs.sound}
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-muted"
+          >
+            <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M3 8v4h3l4 3V5L6 8H3Z" fill="currentColor" stroke="none" />
+              {prefs.sound ? <path d="M13 7.5a3.5 3.5 0 0 1 0 5M15.2 5.5a6.5 6.5 0 0 1 0 9" /> : <path d="M13 8l4 4M17 8l-4 4" />}
+            </svg>
+          </button>
           {inGame && (
             <button
               onClick={() => setRoleOpen(true)}
@@ -77,6 +93,7 @@ export default function RoomScreen({ code, name, create, onFatal, onLeave }: Pro
 
       <div key={view.phase === "lobby" ? "lobby" : view.phase === "over" ? "over" : "game"} className="flex flex-1 animate-fade flex-col">
         {view.phase === "lobby" && <Lobby {...props} onLeave={leave} />}
+        {view.phase === "intro" && <Intro view={view} send={send} quiet={view.tableOnline} />}
         {view.phase === "reveal" && <Reveal {...props} />}
         {inGame && <Game {...props} />}
         {view.phase === "over" && <GameOver {...props} onLeave={leave} />}
@@ -90,6 +107,8 @@ export default function RoomScreen({ code, name, create, onFatal, onLeave }: Pro
           Close
         </Button>
       </Sheet>
+
+      <Stage view={view} nameOf={nameOf} quiet={view.tableOnline} />
 
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 bottom-28 z-50 flex justify-center px-4">
