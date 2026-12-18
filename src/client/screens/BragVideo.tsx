@@ -159,14 +159,6 @@ function Headline({ children, style, className = "" }: { children: ReactNode; st
   );
 }
 
-function Caption({ children, style }: { children: ReactNode; style?: CSSProperties }) {
-  return (
-    <div className="absolute inset-x-0 bottom-[80px] flex justify-center" style={style}>
-      <p className="rounded-full bg-[#1a130d]/80 px-10 py-4 text-[40px] text-white">{children}</p>
-    </div>
-  );
-}
-
 const voyage = (crewSize: number, winner: Faction | null): VoyageRecord => ({
   crewSize,
   scuttlesToFail: 1,

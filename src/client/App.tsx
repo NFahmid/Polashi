@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import Home from "./screens/Home";
 import RoomScreen from "./screens/Room";
 import Backdrop from "./components/Backdrop";
 import Table from "./screens/Table";
-import ScenePreview from "./screens/ScenePreview";
-import BragVideo from "./screens/BragVideo";
 import { loadSession, newCode, saveName, saveSession } from "./session";
 import type { Fatal } from "./net/useRoom";
 import { CODE_PATTERN } from "../shared/types";
+
+// Dev-only pages, kept out of the players' bundle.
+const ScenePreview = lazy(() => import("./screens/ScenePreview"));
+const BragVideo = lazy(() => import("./screens/BragVideo"));
 
 interface Entry {
   code: string;
@@ -34,8 +36,8 @@ function tableCodeFromPath(): string | null {
 }
 
 export default function App() {
-  if (import.meta.env.DEV && window.location.pathname === "/dev/scenes") return <ScenePreview />;
-  if (import.meta.env.DEV && window.location.pathname === "/dev/brag") return <BragVideo />;
+  if (import.meta.env.DEV && window.location.pathname === "/dev/scenes") return <Suspense><ScenePreview /></Suspense>;
+  if (import.meta.env.DEV && window.location.pathname === "/dev/brag") return <Suspense><BragVideo /></Suspense>;
   const tableCode = tableCodeFromPath();
   if (tableCode) {
     return (
